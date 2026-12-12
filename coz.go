@@ -14,7 +14,7 @@ func main() {
 	cmds := []acmd.Command{
 		{
 			Name:        "sign",
-			Description: "Sign coze with given key. (coze sign <coze> <key>)",
+			Description: "Sign coz with given key. (cozcli sign <coz> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
@@ -40,7 +40,7 @@ func main() {
 
 		{
 			Name:        "signpay",
-			Description: "Sign pay with given key. (coze signpay <pay> <key>)",
+			Description: "Sign pay with given key. (cozcli signpay <pay> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				pay := new(coz.Pay)
 				err := json.Unmarshal([]byte(args[0]), pay)
@@ -66,7 +66,7 @@ func main() {
 
 		{
 			Name:        "verify",
-			Description: "Verify coze with given key. (coze verify <coze> <key>)",
+			Description: "Verify coz with given key. (cozcli verify <coz> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
@@ -92,11 +92,11 @@ func main() {
 
 		{
 			Name:        "newkey",
-			Description: "Generate a new key. (coze newkey [<alg>])",
+			Description: "Generate a new key. (cozcli newkey [<alg>])",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				var alg coz.SEAlg
 				if len(args) == 0 {
-					alg = coz.SEAlg(coz.ES256) // TODO change default to Ed25519 once JS coze supports Ed25519
+					alg = coz.SEAlg(coz.ES256) // TODO change default to Ed25519 once JS Coz supports Ed25519
 				} else {
 					alg = coz.SEAlg(coz.Parse(args[0]))
 				}
@@ -112,7 +112,7 @@ func main() {
 
 		{
 			Name:        "tmb",
-			Description: "Calculate tmb for coze key. (coze tmb <key>)",
+			Description: "Calculate tmb for Coz key. (cozcli tmb <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				key := new(coz.Key)
 				err := json.Unmarshal([]byte(args[0]), key)
@@ -132,7 +132,7 @@ func main() {
 
 		{
 			Name:        "meta",
-			Description: "Calculate meta for coze. (coze meta <coze>)",
+			Description: "Calculate meta for coz. (cozcli meta <coz>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
@@ -155,7 +155,7 @@ func main() {
 
 		{
 			Name:        "revoke",
-			Description: "Generate revoke coze for private key.  (coze revoke <key>)",
+			Description: "Generate revoke coz for private key.  (cozcli revoke <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				key := new(coz.Key)
 				err := json.Unmarshal([]byte(args[0]), key)
@@ -175,8 +175,8 @@ func main() {
 
 	// all the acmd.Config fields are optional
 	r := acmd.RunnerOf(cmds, acmd.Config{
-		AppName:        "Coze CLI",
-		AppDescription: "CLI for Coze, a cryptographic JSON messaging specification designed for human readability.",
+		AppName:        "Coz CLI",
+		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification designed for human readability.",
 		Version:        "v0.0.0",
 		// Context - if nil `signal.Notify` will be used
 		// Args - if nil `os.Args[1:]` will be used
