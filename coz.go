@@ -6,6 +6,9 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 
 	"github.com/cristalhq/acmd"
 	"github.com/cyphrme/coz"
@@ -17,6 +20,23 @@ func checkArgs(name string, args []string, n int) error {
 		return fmt.Errorf("%s: expected %d argument(s), given %d", name, n, len(args))
 	}
 	return nil
+}
+
+// readKey returns the key JSON from s: s itself if it is JSON, stdin if s is "-", otherwise the file at path s.
+func readKey(s string) (string, error) {
+	if strings.HasPrefix(strings.TrimSpace(s), "{") {
+		return s, nil
+	}
+	var (
+		b   []byte
+		err error
+	)
+	if s == "-" {
+		b, err = io.ReadAll(os.Stdin)
+	} else {
+		b, err = os.ReadFile(s)
+	}
+	return string(b), err
 }
 
 func main() {
@@ -36,7 +56,11 @@ func main() {
 				}
 
 				key := new(coz.Key)
-				err = json.Unmarshal([]byte(args[1]), key)
+				keyJSON, err := readKey(args[1])
+				if err != nil {
+					return err
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
 					return err
 				}
@@ -59,7 +83,11 @@ func main() {
 					return err
 				}
 				key := new(coz.Key)
-				err := json.Unmarshal([]byte(args[1]), key)
+				keyJSON, err := readKey(args[1])
+				if err != nil {
+					return err
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
 					return err
 				}
@@ -89,7 +117,11 @@ func main() {
 				}
 
 				key := new(coz.Key)
-				err = json.Unmarshal([]byte(args[1]), key)
+				keyJSON, err := readKey(args[1])
+				if err != nil {
+					return err
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
 					return err
 				}
@@ -139,7 +171,11 @@ func main() {
 					return err
 				}
 				key := new(coz.Key)
-				err := json.Unmarshal([]byte(args[0]), key)
+				keyJSON, err := readKey(args[0])
+				if err != nil {
+					return err
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
 					return err
 				}
@@ -188,7 +224,11 @@ func main() {
 					return err
 				}
 				key := new(coz.Key)
-				err := json.Unmarshal([]byte(args[0]), key)
+				keyJSON, err := readKey(args[0])
+				if err != nil {
+					return err
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
 					return err
 				}
