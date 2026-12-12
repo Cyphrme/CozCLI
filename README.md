@@ -17,8 +17,6 @@ Alternatively:
 ```
 go install github.com/cyphrme/cozcli@latest
 ```
-Note that `$GOPATH` and/or `$GOBIN` needs to be in `$PATH`. Otherwise Go usually
-installs to `/usr/local/bin`.
 
 
 
@@ -126,17 +124,3 @@ commit with `replace` as it will break `go install`.
 ```
 replace github.com/cyphrme/coz => ../coz
 ```
-
-
-
-# TODO
-Coz CLI todo
-- Specify key files with flags and/or pipe key in. 
-
-Flags Ideas:
--alg for "include alg"
--tmb for "include thumbprint"
--now for "include now"
--typ <type> for "include typ with this value".
-
-Or perhaps the opposite.  --noalg --notmb --nonow --notyp or --no for not including any no explicitly specified fields.  
