@@ -44,7 +44,7 @@ func main() {
 	cmds := []acmd.Command{
 		{
 			Name:        "sign",
-			Description: "Sign coz with given key. (cozcli sign <coz> <key>)",
+			Description: "Sign coz with given key. (coz sign <coz> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("sign", args, 2); err != nil {
 					return err
@@ -77,7 +77,7 @@ func main() {
 
 		{
 			Name:        "signpay",
-			Description: "Sign pay with given key. (cozcli signpay <pay> <key>)",
+			Description: "Sign pay with given key. (coz signpay <pay> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("signpay", args, 2); err != nil {
 					return err
@@ -105,7 +105,7 @@ func main() {
 
 		{
 			Name:        "verify",
-			Description: "Verify coz with given key. (cozcli verify <coz> <key>)",
+			Description: "Verify coz with given key. (coz verify <coz> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("verify", args, 2); err != nil {
 					return err
@@ -142,7 +142,7 @@ func main() {
 
 		{
 			Name:        "newkey",
-			Description: "Generate a new key. (cozcli newkey [<alg>])",
+			Description: "Generate a new key. (coz newkey [<alg>])",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if len(args) > 1 {
 					return fmt.Errorf("newkey: expected at most 1 argument, given %d", len(args))
@@ -165,7 +165,7 @@ func main() {
 
 		{
 			Name:        "tmb",
-			Description: "Calculate tmb for Coz key. (cozcli tmb <key>)",
+			Description: "Calculate tmb for Coz key. (coz tmb <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("tmb", args, 1); err != nil {
 					return err
@@ -192,7 +192,7 @@ func main() {
 
 		{
 			Name:        "meta",
-			Description: "Calculate meta for coz. (cozcli meta <coz>)",
+			Description: "Calculate meta for coz. (coz meta <coz>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("meta", args, 1); err != nil {
 					return err
@@ -218,7 +218,7 @@ func main() {
 
 		{
 			Name:        "revoke",
-			Description: "Generate revoke coz for private key.  (cozcli revoke <key>)",
+			Description: "Generate revoke coz for private key.  (coz revoke <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("revoke", args, 1); err != nil {
 					return err
