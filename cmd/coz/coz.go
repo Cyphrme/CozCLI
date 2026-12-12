@@ -251,7 +251,7 @@ func main() {
 	r := acmd.RunnerOf(cmds, acmd.Config{
 		AppName:        "Coz CLI",
 		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification designed for human readability.",
-		Version:        "v0.0.3",
+		Version:        "v1.0.0",
 		Output:         os.Stderr,
 		Args:           args,
 		// Context - if nil `signal.Notify` will be used
