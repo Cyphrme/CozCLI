@@ -104,29 +104,6 @@ Expected output is a revoke coz e.g.
 ```
 
 
-# Flags
-This section is TODO
-
-Coz CLI uses [cristalhq/acmd](https://github.com/cristalhq/acmd), which uses
-the standard [flag package](https://pkg.go.dev/flag#hdr-Command_line_flag_syntax).
-
-The syntax for flags is
-
-```
--key fileOrJSON
---key fileOrJSON
--key=fileOrJSON
---key=fileOrJSON
-```
-
-A file path or JSON may be specified for key.  If value starts with `{`, it is
-assumed to be JSON.  Otherwise, value is assumed to be a file path.  
-
-For `sign`, `signpay`, `verify`, `tmb`, and `revoke`, the key flag is input.  
-For `newkey` key flag is destination file path and a JSON key flag is invalid.  
-
-
-
 # Development and Testing 
 
 Use `go run coz.go` in place of `cozcli`, for example, `go run coz.go
