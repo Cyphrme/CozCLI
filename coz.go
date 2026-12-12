@@ -120,7 +120,7 @@ func main() {
 					panic(err)
 				}
 
-				key.Thumbprint()
+				err = key.Thumbprint()
 				if err != nil {
 					panic(err)
 				}
