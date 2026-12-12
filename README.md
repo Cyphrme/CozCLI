@@ -1,158 +1,132 @@
-# `coze` 
-`coze` - a CLI client for Coze, a cryptographic JSON messaging specification.
+# `cozcli` 
+`cozcli` - a CLI client for Coz, a cryptographic JSON messaging specification.
 
-See also the [main Coze specification repository](https://github.com/Cyphrme/Coze)
+See also the [main Coz specification repository](https://github.com/Cyphrme/Coz)
+and the [Coz CLI repository](https://github.com/Cyphrme/CozCLI).
 
 ## Installation
-Installation from source requires Go.  Install executable `coze` from local copy
+Installation from source requires Go.  Install executable `cozcli` from local copy
 of the repository:
 
 ```sh
-go install coze.go
+go install .
 ```
 
 Alternatively:
 
 ```
-go install github.com/cyphrme/coze_cli@latest && mv $GOBIN/coze_cli coze
+go install github.com/cyphrme/cozcli@latest
 ```
 Note that `$GOPATH` and/or `$GOBIN` needs to be in `$PATH`. Otherwise Go usually
 installs to `/usr/local/bin`.
-
-The above installs the executable as `coze`, but `go install
-github.com/cyphrme/coze_cli` installs as `coze_cli`.  After the `go build -o`
-[proposal is implemented](https://github.com/golang/go/issues/44469), in the
-future install should be possible with `go install -o coze
-github.com/cyphrme/coze_cli@latest`.
 
 
 
 # Commands
 ### sign
 ```sh
-coze sign '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}}' '{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw","d":"kqRoh9VcH_SW3kQrSxwt4gP_o66PYK96xMuLk6Hri08","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}'
+cozcli sign '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"}}' '{"alg":"ES256","prv":"bNstg4_H3m3SlROufwRSEgibLrBuRq9114OvdapcpVA","now":1623132000,"tag":"Zami'\''s Majuscule Key.","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"}'
 ```
 
-Expected output is a signed coze, e.g. `{"pay":{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"},"sig":"pmWSJdfxsG-26rLBHxRp6qLARZROxDFCnGlPpDtAFqZZ6sIs3-x8BZ4FTf478DG0kdPM8QVotfEl2lBzdVRS2g"}`.
+Expected output is a signed coz, e.g. `{"pay":{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"},"sig":"3P5svQXQ57kBvggGZUFxmKEd3GElX46nZCFNlaQEX6dRanfNd2_lHKp5yl7NL1aTXbJPLe2s-VteOOseB9lyPA"}`.
 
 
 ### signpay
 ```sh
-coze signpay '{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}' '{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw","d":"kqRoh9VcH_SW3kQrSxwt4gP_o66PYK96xMuLk6Hri08","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}'
+cozcli signpay '{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"}' '{"alg":"ES256","prv":"bNstg4_H3m3SlROufwRSEgibLrBuRq9114OvdapcpVA","now":1623132000,"tag":"Zami'\''s Majuscule Key.","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"}'
 ```
 
-Expected output is a signed coze, e.g. `{"pay":{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"},"sig":"pmWSJdfxsG-26rLBHxRp6qLARZROxDFCnGlPpDtAFqZZ6sIs3-x8BZ4FTf478DG0kdPM8QVotfEl2lBzdVRS2g"}`.
+Expected output is a signed coz, e.g. `{"pay":{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"},"sig":"od7-tE6RonHG8luEI3MJJc3sFOspCQFB8BpSulfSndlbc48Ou9BBCy7UwQPK3FZxeXIxEVqHfY0HXk1XRWLM2g"}`.
 
 
 ### verify
 ```sh
-coze verify '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"},"sig":"pmWSJdfxsG-26rLBHxRp6qLARZROxDFCnGlPpDtAFqZZ6sIs3-x8BZ4FTf478DG0kdPM8QVotfEl2lBzdVRS2g"}' '{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}'
+cozcli verify '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"},"sig":"3P5svQXQ57kBvggGZUFxmKEd3GElX46nZCFNlaQEX6dRanfNd2_lHKp5yl7NL1aTXbJPLe2s-VteOOseB9lyPA"}' '{"alg":"ES256","now":1623132000,"tag":"Zami'\''s Majuscule Key.","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"}'
 ```
 
 Expected output is the string `true` or `false`
 
 
 ### newkey
-Parameter specifying key alg is optional (ES256 currently default)
+Parameter specifying key alg is optional (ES256 currently default).  Supported
+signing algs are ES224, ES256, ES384, ES512, ES256k, Ed25519, Ed25519ph, Ed448,
+and Ed448ph.
 
 ```sh
-coze newkey
+cozcli newkey
 ```
 
 or
 
 ```sh
-coze newkey Ed25519
+cozcli newkey Ed25519
 ```
 
-Expected output is a new private Coze key, e.g.
+Expected output is a new private Coz key, e.g.
 
 ```json
-{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw","d":"kqRoh9VcH_SW3kQrSxwt4gP_o66PYK96xMuLk6Hri08","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}
+{"alg":"ES256","prv":"0isM614btDxdiPKJ0KPeVvdjJ4jdAGm5d1M7Ezj_wK8","now":1797038124,"tmb":"SIdbs9wFCzQH7lrTXk105J7Ben9DO--2KEc2GCYJBdw","pub":"oSfUzTS9xmpCCGnlcWjx7XPQxRC31_qzMaM0HMeAnBzYd4d8ZJ4KpivCngVU8QPrIq4ugZAZGQWwV1Ur79ljfQ"}
 ```
 
-`coze newkey` will print the key.  If not wanting to print the key, pipe the
+`cozcli newkey` will print the key.  If not wanting to print the key, pipe the
 output to file.
 
 ```
-coze newkey Ed25519 > zami.czk
+cozcli newkey Ed25519 > zami.czk
 ```
 
 
 ### tmb
 ```sh
-coze tmb '{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw"}'
+cozcli tmb '{"alg":"ES256","now":1623132000,"tag":"Zami'\''s Majuscule Key.","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"}'
 ```
 
-Expected output is the b64 thumbprint: `QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw`
+Expected output is the b64 thumbprint: `U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg`
 
 
 ### meta
 ```sh
-coze meta '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"},"sig":"pmWSJdfxsG-26rLBHxRp6qLARZROxDFCnGlPpDtAFqZZ6sIs3-x8BZ4FTf478DG0kdPM8QVotfEl2lBzdVRS2g"}'
+cozcli meta '{"pay":{"msg":"Hi!","alg":"ES256","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg"},"sig":"3P5svQXQ57kBvggGZUFxmKEd3GElX46nZCFNlaQEX6dRanfNd2_lHKp5yl7NL1aTXbJPLe2s-VteOOseB9lyPA"}'
 ```
 
-Expected output is an object with `can`, `cad`, and `czd` (e.g. `{"can":["msg","alg","tmb"],"cad":"-_uFn_bu_N8AMeLFU1dZ6ImQRS11J-9HAt7gyW6PqFU","czd":"KqQzYSDp956CFEd3XR8SOB0ue8I7TOlpKNsfEqv-cPU"}`)
+Expected output is an object with `can`, `cad`, and `czd` (e.g. `{"can":["msg","alg","tmb"],"cad":"EZo--JYLxhZc7KpqR33r537yjvK5PzWj7W7sI6iMLDw","czd":"FKIOx8PmqHM1qfCtF0qL1VbjCyXA3hkFuTSjg_wFl9I"}`)
 
 
 ### revoke
 ```sh
-coze revoke '{"alg":"ES256","x":"tmdb5tBJlKaCOTgvsZvtlf4XCL8MyasTdqKDYzdRsc6p898M4IuvQAsEthE624-jNyWzR4BLM29eupkxu80zGw","d":"kqRoh9VcH_SW3kQrSxwt4gP_o66PYK96xMuLk6Hri08","tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw"}'
+cozcli revoke '{"alg":"ES256","prv":"bNstg4_H3m3SlROufwRSEgibLrBuRq9114OvdapcpVA","now":1623132000,"tag":"Zami'\''s Majuscule Key.","tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"}'
 ```
 
-Expected output is a revoke coze e.g.
+Expected output is a revoke coz e.g.
 
 ```json
-{"pay":{"alg":"ES256","iat":1683221243,"tmb":"QV_dSgjtGP7kiZLxqhPsp5P9Gufgv7rwzFGuUCjm_Zw","typ":"cyphr.me/key/revoke","rvk":1683221243},"sig":"rTVGIQcTExRFW8CSa-eKrDfEV4FlnmowI-BKBYvf_AhgCzSH0XFHDuQzLEoojIe3bigUkdDGfgTgxOrHRFsMxg"}
+{"pay":{"alg":"ES256","now":1797038124,"tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","rvk":1797038124},"sig":"KBQjJBwzT6Ds6i4xfuOzjRIFTRQFQ7oSNFOXsz0fNakdxv08WlPV5l0fAY4O0Jw6dg0ZUhBrNwHPt89ti1m4bA"}
 ```
-
-
-# Flags
-This section is TODO
-
-Coze CLI uses [cristalhq/acmd](https://github.com/cristalhq/acmd), which uses
-the standard [flag package](https://pkg.go.dev/flag#hdr-Command_line_flag_syntax).
-
-The syntax for flags is
-
-```
--key fileOrJSON
---key fileOrJSON
--key=fileOrJSON
---key=fileOrJSON
-```
-
-A file path or JSON may be specified for key.  If value starts with `{`, it is
-assumed to be JSON.  Otherwise, value is assumed to be a file path.  
-
-For `sign`, `signpay`, `verify`, `tmb`, and `revoke`, the key flag is input.  
-For `newkey` key flag is destination file path and a JSON key flag is invalid.  
-
 
 
 # Development and Testing 
 
-Use `go run coze.go` in place of `coze`, for example, `go run coze.go
-newkey` instead of `coze newkey`
+Use `go run coz.go` in place of `cozcli`, for example, `go run coz.go
+newkey` instead of `cozcli newkey`
 
 ## Go mod and go work
 For local development, use the `replace` directive in `go.mod`.  However, don't
 commit with `replace` as it will break `go install`.
 
 ```
-replace github.com/cyphrme/coze@latest => ../coze
+replace github.com/cyphrme/coz => ../coz
 ```
 
 
 
 # TODO
-Coze CLI todo
+Coz CLI todo
 - Specify key files with flags and/or pipe key in. 
 
 Flags Ideas:
 -alg for "include alg"
 -tmb for "include thumbprint"
--iat for "include iat"
+-now for "include now"
 -typ <type> for "include typ with this value".
 
-Or perhaps the opposite.  --noalg --notmb --noiat --notyp or --no for not including any no explicitly specified fields.  
+Or perhaps the opposite.  --noalg --notmb --nonow --notyp or --no for not including any no explicitly specified fields.  
