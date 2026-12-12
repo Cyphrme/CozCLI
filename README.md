@@ -104,6 +104,16 @@ Expected output is a revoke coz e.g.
 ```
 
 
+# Key Argument
+The key argument may be the key JSON, a file path, or `-` to read the key from
+stdin.
+
+```sh
+cozcli sign '{"pay":{"msg":"Hi!"}}' zami.czk
+cozcli sign '{"pay":{"msg":"Hi!"}}' - < zami.czk
+```
+
+
 # Development and Testing 
 
 Use `go run coz.go` in place of `cozcli`, for example, `go run coz.go
