@@ -69,7 +69,7 @@ Expected output is a new private Coz key, e.g.
 output to file.
 
 ```
-coz newkey Ed25519 > zami.czk
+coz newkey Ed25519 > zami.coz
 ```
 
 
@@ -106,8 +106,8 @@ The key argument may be the key JSON, a file path, or `-` to read the key from
 stdin.
 
 ```sh
-coz sign '{"pay":{"msg":"Hi!"}}' zami.czk
-coz sign '{"pay":{"msg":"Hi!"}}' - < zami.czk
+coz sign '{"pay":{"msg":"Hi!"}}' zami.coz
+coz sign '{"pay":{"msg":"Hi!"}}' - < zami.coz
 ```
 
 
