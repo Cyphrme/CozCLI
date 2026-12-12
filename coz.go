@@ -244,10 +244,16 @@ func main() {
 	} // End of cmds
 
 	// all the acmd.Config fields are optional
+	args := os.Args
+	if len(args) == 2 && acmd.HasHelpFlag(args[1:]) {
+		args = []string{args[0], "help"}
+	}
 	r := acmd.RunnerOf(cmds, acmd.Config{
 		AppName:        "Coz CLI",
 		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification designed for human readability.",
-		Version:        "v0.0.0",
+		Version:        "v0.0.3",
+		Output:         os.Stderr,
+		Args:           args,
 		// Context - if nil `signal.Notify` will be used
 		// Args - if nil `os.Args[1:]` will be used
 		// Usage - if nil default print will be used
@@ -256,10 +262,5 @@ func main() {
 	if err := r.Run(); err != nil {
 		r.Exit(err)
 	}
-
-}
-
-type flags struct {
-	// key json.RawMessage
 
 }
