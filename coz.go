@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"fmt"
 
 	"github.com/cristalhq/acmd"
@@ -42,19 +43,14 @@ func main() {
 			Name:        "signpay",
 			Description: "Sign pay with given key. (coze signpay <pay> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				pay := new(coz.Pay)
-				err := json.Unmarshal([]byte(args[0]), pay)
-				if err != nil {
-					panic(err)
-				}
-
 				key := new(coz.Key)
-				err = json.Unmarshal([]byte(args[1]), key)
+				err := json.Unmarshal([]byte(args[1]), key)
 				if err != nil {
 					panic(err)
 				}
 
-				cz, err := key.SignPay(pay)
+				// SignPayJSON signs the pay bytes as given, so "now":0 is kept.
+				cz, err := key.SignPayJSON(jsontext.Value(args[0]))
 				if err != nil {
 					panic(err)
 				}
