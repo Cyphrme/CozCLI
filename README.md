@@ -1,8 +1,7 @@
 # `coz` 
 `coz` - a CLI client for Coz, a cryptographic JSON messaging specification.
 
-See also the [main Coz specification repository](https://github.com/Cyphrme/Coz)
-and the [Coz CLI repository](https://github.com/Cyphrme/CozCLI).
+See also the [main Coz specification repository](https://github.com/Cyphrme/Coz).
 
 ## Installation
 Installation from source requires Go.  Install executable `coz` from local copy
