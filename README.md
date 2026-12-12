@@ -1,8 +1,7 @@
 # `coz` 
 `coz` - a CLI client for Coz, a cryptographic JSON messaging specification.
 
-See also the [main Coz specification repository](https://github.com/Cyphrme/Coz)
-and the [Coz CLI repository](https://github.com/Cyphrme/CozCLI).
+See also the [main Coz specification repository](https://github.com/Cyphrme/Coz).
 
 ## Installation
 Installation from source requires Go.  Install executable `coz` from local copy
@@ -70,7 +69,7 @@ Expected output is a new private Coz key, e.g.
 output to file.
 
 ```
-coz newkey Ed25519 > zami.czk
+coz newkey Ed25519 > zami.coz
 ```
 
 
@@ -107,8 +106,8 @@ The key argument may be the key JSON, a file path, or `-` to read the key from
 stdin.
 
 ```sh
-coz sign '{"pay":{"msg":"Hi!"}}' zami.czk
-coz sign '{"pay":{"msg":"Hi!"}}' - < zami.czk
+coz sign '{"pay":{"msg":"Hi!"}}' zami.coz
+coz sign '{"pay":{"msg":"Hi!"}}' - < zami.coz
 ```
 
 
