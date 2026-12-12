@@ -1,14 +1,18 @@
-module github.com/cyphrme/coze_cli
+module github.com/cyphrme/cozcli
 
-go 1.19
+go 1.27.3
 
 require (
 	github.com/cristalhq/acmd v0.11.1
-	github.com/cyphrme/coze v0.0.4
+	github.com/cyphrme/coz v1.0.3-rc.2.0.20261212002805-f21434949237
 )
 
 require (
-	golang.org/x/crypto v0.8.0 // indirect
+	filippo.io/edwards25519 v1.1.1 // indirect
+	github.com/cloudflare/circl v1.6.5 // indirect
+	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 // indirect
+	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
+	golang.org/x/crypto v0.54.0 // indirect
 	golang.org/x/exp v0.0.0-20220722155223-a9213eeb770e // indirect
-	golang.org/x/sys v0.7.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
 )

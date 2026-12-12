@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/cristalhq/acmd"
-	"github.com/cyphrme/coze"
+	"github.com/cyphrme/coz"
 )
 
 func main() {
@@ -16,19 +16,19 @@ func main() {
 			Name:        "sign",
 			Description: "Sign coze with given key. (coze sign <coze> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				cz := new(coze.Coze)
+				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
 				if err != nil {
 					panic(err)
 				}
 
-				key := new(coze.Key)
+				key := new(coz.Key)
 				err = json.Unmarshal([]byte(args[1]), key)
 				if err != nil {
 					panic(err)
 				}
 
-				err = key.SignCoze(cz)
+				err = key.SignCoz(cz)
 				if err != nil {
 					panic(err)
 				}
@@ -42,13 +42,13 @@ func main() {
 			Name:        "signpay",
 			Description: "Sign pay with given key. (coze signpay <pay> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				pay := new(coze.Pay)
+				pay := new(coz.Pay)
 				err := json.Unmarshal([]byte(args[0]), pay)
 				if err != nil {
 					panic(err)
 				}
 
-				key := new(coze.Key)
+				key := new(coz.Key)
 				err = json.Unmarshal([]byte(args[1]), key)
 				if err != nil {
 					panic(err)
@@ -68,19 +68,19 @@ func main() {
 			Name:        "verify",
 			Description: "Verify coze with given key. (coze verify <coze> <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				cz := new(coze.Coze)
+				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
 				if err != nil {
 					panic(err)
 				}
 
-				key := new(coze.Key)
+				key := new(coz.Key)
 				err = json.Unmarshal([]byte(args[1]), key)
 				if err != nil {
 					panic(err)
 				}
 
-				b, err := key.VerifyCoze(cz)
+				b, err := key.VerifyCoz(cz)
 				if err != nil {
 					panic(err)
 				}
@@ -94,14 +94,14 @@ func main() {
 			Name:        "newkey",
 			Description: "Generate a new key. (coze newkey [<alg>])",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				var alg coze.SEAlg
+				var alg coz.SEAlg
 				if len(args) == 0 {
-					alg = coze.SEAlg(coze.ES256) // TODO change default to Ed25519 once JS coze supports Ed25519
+					alg = coz.SEAlg(coz.ES256) // TODO change default to Ed25519 once JS coze supports Ed25519
 				} else {
-					alg = coze.SEAlg(coze.Parse(args[0]))
+					alg = coz.SEAlg(coz.Parse(args[0]))
 				}
 
-				key, err := coze.NewKey(alg)
+				key, err := coz.NewKey(alg)
 				if err != nil {
 					panic(err)
 				}
@@ -114,7 +114,7 @@ func main() {
 			Name:        "tmb",
 			Description: "Calculate tmb for coze key. (coze tmb <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				key := new(coze.Key)
+				key := new(coz.Key)
 				err := json.Unmarshal([]byte(args[0]), key)
 				if err != nil {
 					panic(err)
@@ -134,7 +134,7 @@ func main() {
 			Name:        "meta",
 			Description: "Calculate meta for coze. (coze meta <coze>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				cz := new(coze.Coze)
+				cz := new(coz.Coz)
 				err := json.Unmarshal([]byte(args[0]), cz)
 				if err != nil {
 					panic(err)
@@ -157,7 +157,7 @@ func main() {
 			Name:        "revoke",
 			Description: "Generate revoke coze for private key.  (coze revoke <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
-				key := new(coze.Key)
+				key := new(coz.Key)
 				err := json.Unmarshal([]byte(args[0]), key)
 				if err != nil {
 					panic(err)
