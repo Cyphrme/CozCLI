@@ -22,6 +22,15 @@ func checkArgs(name string, args []string, n int) error {
 	return nil
 }
 
+// readArg returns the argument s, or all of stdin if s is "-".
+func readArg(s string) (string, error) {
+	if s != "-" {
+		return s, nil
+	}
+	b, err := io.ReadAll(os.Stdin)
+	return strings.TrimSpace(string(b)), err // So a trailing newline isn't signed.
+}
+
 // readKey returns the key JSON from s: s itself if it is JSON, stdin if s is "-", otherwise the file at path s.
 func readKey(s string) (string, error) {
 	if strings.HasPrefix(strings.TrimSpace(s), "{") {
@@ -39,6 +48,19 @@ func readKey(s string) (string, error) {
 	return string(b), err
 }
 
+// helpArgs maps -h, --help, and --version to the commands help and version.
+// It returns where they print: stdout, so they pipe, since errors use stderr.
+func helpArgs(args []string) ([]string, io.Writer) {
+	switch {
+	case len(args) != 2:
+	case args[1] == "help" || acmd.HasHelpFlag(args[1:]):
+		return []string{args[0], "help"}, os.Stdout
+	case args[1] == "version" || args[1] == "--version":
+		return []string{args[0], "version"}, os.Stdout
+	}
+	return args, os.Stderr
+}
+
 func main() {
 
 	cmds := []acmd.Command{
@@ -50,19 +72,23 @@ func main() {
 					return err
 				}
 				cz := new(coz.Coz)
-				err := json.Unmarshal([]byte(args[0]), cz)
+				cozJSON, err := readArg(args[0])
 				if err != nil {
-					return err
+					return fmt.Errorf("sign: coz: %w", err)
+				}
+				err = json.Unmarshal([]byte(cozJSON), cz)
+				if err != nil {
+					return fmt.Errorf("sign: coz: %w", err)
 				}
 
 				key := new(coz.Key)
 				keyJSON, err := readKey(args[1])
 				if err != nil {
-					return err
+					return fmt.Errorf("sign: key: %w", err)
 				}
 				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
-					return err
+					return fmt.Errorf("sign: key: %w", err)
 				}
 
 				err = key.SignCoz(cz)
@@ -85,15 +111,20 @@ func main() {
 				key := new(coz.Key)
 				keyJSON, err := readKey(args[1])
 				if err != nil {
-					return err
+					return fmt.Errorf("signpay: key: %w", err)
 				}
 				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
-					return err
+					return fmt.Errorf("signpay: key: %w", err)
+				}
+
+				pay, err := readArg(args[0])
+				if err != nil {
+					return fmt.Errorf("signpay: pay: %w", err)
 				}
 
 				// SignPayJSON signs the pay bytes as given, so "now":0 is kept.
-				cz, err := key.SignPayJSON(jsontext.Value(args[0]))
+				cz, err := key.SignPayJSON(jsontext.Value(pay))
 				if err != nil {
 					return err
 				}
@@ -111,19 +142,23 @@ func main() {
 					return err
 				}
 				cz := new(coz.Coz)
-				err := json.Unmarshal([]byte(args[0]), cz)
+				cozJSON, err := readArg(args[0])
 				if err != nil {
-					return err
+					return fmt.Errorf("verify: coz: %w", err)
+				}
+				err = json.Unmarshal([]byte(cozJSON), cz)
+				if err != nil {
+					return fmt.Errorf("verify: coz: %w", err)
 				}
 
 				key := new(coz.Key)
 				keyJSON, err := readKey(args[1])
 				if err != nil {
-					return err
+					return fmt.Errorf("verify: key: %w", err)
 				}
 				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
-					return err
+					return fmt.Errorf("verify: key: %w", err)
 				}
 
 				b, err := key.VerifyCoz(cz)
@@ -173,11 +208,11 @@ func main() {
 				key := new(coz.Key)
 				keyJSON, err := readKey(args[0])
 				if err != nil {
-					return err
+					return fmt.Errorf("tmb: key: %w", err)
 				}
 				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
-					return err
+					return fmt.Errorf("tmb: key: %w", err)
 				}
 
 				err = key.Thumbprint()
@@ -198,9 +233,13 @@ func main() {
 					return err
 				}
 				cz := new(coz.Coz)
-				err := json.Unmarshal([]byte(args[0]), cz)
+				cozJSON, err := readArg(args[0])
 				if err != nil {
-					return err
+					return fmt.Errorf("meta: coz: %w", err)
+				}
+				err = json.Unmarshal([]byte(cozJSON), cz)
+				if err != nil {
+					return fmt.Errorf("meta: coz: %w", err)
 				}
 
 				err = cz.Meta()
@@ -226,11 +265,11 @@ func main() {
 				key := new(coz.Key)
 				keyJSON, err := readKey(args[0])
 				if err != nil {
-					return err
+					return fmt.Errorf("revoke: key: %w", err)
 				}
 				err = json.Unmarshal([]byte(keyJSON), key)
 				if err != nil {
-					return err
+					return fmt.Errorf("revoke: key: %w", err)
 				}
 
 				cz, err := key.Revoke()
@@ -244,15 +283,12 @@ func main() {
 	} // End of cmds
 
 	// all the acmd.Config fields are optional
-	args := os.Args
-	if len(args) == 2 && acmd.HasHelpFlag(args[1:]) {
-		args = []string{args[0], "help"}
-	}
+	args, out := helpArgs(os.Args)
 	r := acmd.RunnerOf(cmds, acmd.Config{
 		AppName:        "Coz CLI",
 		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification designed for human readability.",
 		Version:        "v1.0.0",
-		Output:         os.Stderr,
+		Output:         out,
 		Args:           args,
 		// Context - if nil `signal.Notify` will be used
 		// Args - if nil `os.Args[1:]` will be used

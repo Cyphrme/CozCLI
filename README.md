@@ -110,6 +110,21 @@ coz sign '{"pay":{"msg":"Hi!"}}' zami.coz
 coz sign '{"pay":{"msg":"Hi!"}}' - < zami.coz
 ```
 
+The coz and pay arguments may also be `-` to read them from stdin.  Only one
+argument can be `-`.
+
+```sh
+coz signpay - zami.coz < pay.json
+coz sign '{"pay":{"msg":"Hi!"}}' zami.coz | coz verify - zami.coz
+```
+
+
+# Output and Exit Codes
+Results are printed to stdout.  Errors are printed to stderr, prefixed with the
+command, and the exit status is 1.  `coz verify` prints `false` and exits 1 if
+the signature is not valid.  `coz help` and `coz version` (also `-h`,
+`--help`, and `--version`) print to stdout and exit 0.
+
 
 # Development and Testing 
 
