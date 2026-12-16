@@ -286,7 +286,7 @@ func main() {
 	args, out := helpArgs(os.Args)
 	r := acmd.RunnerOf(cmds, acmd.Config{
 		AppName:        "Coz CLI",
-		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification designed for human readability.",
+		AppDescription: "CLI for Coz, a cryptographic JSON messaging specification for human readability.",
 		Version:        "v1.0.0",
 		Output:         out,
 		Args:           args,
