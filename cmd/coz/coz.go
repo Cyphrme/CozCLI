@@ -257,7 +257,7 @@ func main() {
 
 		{
 			Name:        "revoke",
-			Description: "Generate revoke coz for private key.  (coz revoke <key>)",
+			Description: "Generate a revoke coz for a key. (coz revoke <key>)",
 			ExecFunc: func(ctx context.Context, args []string) error {
 				if err := checkArgs("revoke", args, 1); err != nil {
 					return err
@@ -273,6 +273,32 @@ func main() {
 				}
 
 				cz, err := key.Revoke()
+				if err != nil {
+					return err
+				}
+				fmt.Println(cz)
+				return nil
+			},
+		},
+
+		{
+			Name:        "revokewithkey",
+			Description: "Revoke coz with key. (coz revokewithkey <key>)",
+			ExecFunc: func(ctx context.Context, args []string) error {
+				if err := checkArgs("revokewithkey", args, 1); err != nil {
+					return err
+				}
+				key := new(coz.Key)
+				keyJSON, err := readKey(args[0])
+				if err != nil {
+					return fmt.Errorf("revokewithkey: key: %w", err)
+				}
+				err = json.Unmarshal([]byte(keyJSON), key)
+				if err != nil {
+					return fmt.Errorf("revokewithkey: key: %w", err)
+				}
+
+				cz, err := key.RevokeWithKey()
 				if err != nil {
 					return err
 				}
