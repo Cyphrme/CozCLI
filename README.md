@@ -1,7 +1,7 @@
 # `coz` 
 `coz` - a CLI client for Coz, a cryptographic JSON messaging specification.
 
-See also the [main Coz specification repository](https://github.com/Cyphrme/Coz).
+See also the [Coz specification repository](https://github.com/Cyphrme/Coz).
 
 ## Installation
 Installation from source requires Go.  Install executable `coz` from local copy
@@ -47,7 +47,7 @@ Expected output is the string `true` or `false`
 ### newkey
 Parameter specifying key alg is optional (ES256 currently default).  Supported
 signing algs are ES224, ES256, ES384, ES512, ES256k, Ed25519, Ed25519ph, Ed448,
-and Ed448ph.
+Ed448ph, BLS12-381, and MLDSA65-Ed25519.
 
 ```sh
 coz newkey
@@ -97,8 +97,20 @@ coz revoke '{"alg":"ES256","prv":"bNstg4_H3m3SlROufwRSEgibLrBuRq9114OvdapcpVA","
 Expected output is a revoke coz e.g.
 
 ```json
-{"pay":{"alg":"ES256","now":1797038124,"tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","rvk":1797038124},"sig":"KBQjJBwzT6Ds6i4xfuOzjRIFTRQFQ7oSNFOXsz0fNakdxv08WlPV5l0fAY4O0Jw6dg0ZUhBrNwHPt89ti1m4bA"}
+{"pay":{"alg":"ES256","now":1797448644,"tmb":"U5XUZots-WmQYcQWmsO751Xk0yeVi9XUKWQ2mGz6Aqg","rvk":1797448644,"pub":"2nTOaFVm2QLxmUO_SjgyscVHBtvHEfo2rq65MvgNRjORojq39Haq9rXNxvXxwba_Xj0F5vZibJR3isBdOWbo5g"},"sig":"J7io7u-E6c0G1ovo07jO8gZqxawsZNp15jXxAWdVgoYe6JCVUqtO4J8G9jX9zCooSsECfLg8DyPNePQQbYCFNw"}
 ```
+
+Revoke puts `pub` in pay when `pub` is at most 132 bytes.  For keys with a
+larger `pub`, such as MLDSA65-Ed25519, `revokewithkey` puts the public key in
+the coz's `key` instead, so the revoke can be verified by someone who does not
+already have the key.
+
+```sh
+coz revokewithkey zami.coz
+```
+
+Expected output is a revoke coz with `key`, e.g.
+`{"pay":{...},"key":{"alg":"MLDSA65-Ed25519","tmb":"...","pub":"..."},"sig":"..."}`.
 
 
 # Key Argument
