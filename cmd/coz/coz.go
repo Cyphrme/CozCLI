@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"encoding/json/jsontext"
@@ -55,6 +56,45 @@ func readKey(s string) (string, error) {
 		return key.String(), nil
 	}
 	return string(b), err
+}
+
+// readVerifyInput reads the coz argument of coz verify: the JSON itself, stdin
+// if s is "-", or a file path. It returns the JSON, or a reader of a Boz
+// message when the input starts with the Boz header "boze", with a close
+// function.
+func readVerifyInput(s string) (string, *bufio.Reader, func(), error) {
+	noop := func() {}
+	if s != "-" && strings.HasPrefix(strings.TrimSpace(s), "{") {
+		return s, nil, noop, nil
+	}
+	var r *bufio.Reader
+	closeInput := noop
+	if s == "-" {
+		r = bufio.NewReader(os.Stdin)
+	} else if f, err := os.Open(s); err == nil {
+		r = bufio.NewReader(f)
+		closeInput = func() { f.Close() }
+	} else {
+		return s, nil, noop, nil // Not a file, so parse it as JSON and report that error.
+	}
+	if h, _ := r.Peek(4); isBoz(h) {
+		return "", r, closeInput, nil
+	}
+	b, err := io.ReadAll(r)
+	return strings.TrimSpace(string(b)), nil, closeInput, err // So a trailing newline isn't parsed.
+}
+
+// loadKey returns the key from the key argument s, which may be a Boz key file.
+func loadKey(name, s string) (*coz.Key, error) {
+	keyJSON, err := readKey(s)
+	if err != nil {
+		return nil, fmt.Errorf("%s: key: %w", name, err)
+	}
+	key := new(coz.Key)
+	if err := json.Unmarshal([]byte(keyJSON), key); err != nil {
+		return nil, fmt.Errorf("%s: key: %w", name, err)
+	}
+	return key, nil
 }
 
 // helpArgs maps -h, --help, and --version to the commands help and version.
@@ -151,9 +191,17 @@ func main() {
 					return err
 				}
 				cz := new(coz.Coz)
-				cozJSON, err := readArg(args[0])
+				cozJSON, bozInput, closeInput, err := readVerifyInput(args[0])
+				defer closeInput()
 				if err != nil {
 					return fmt.Errorf("verify: coz: %w", err)
+				}
+				if bozInput != nil {
+					key, err := loadKey("verify", args[1])
+					if err != nil {
+						return err
+					}
+					return verifyBoz("verify", bozInput, key, "")
 				}
 				err = json.Unmarshal([]byte(cozJSON), cz)
 				if err != nil {

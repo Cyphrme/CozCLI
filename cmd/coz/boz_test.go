@@ -153,4 +153,18 @@ func TestBoz(t *testing.T) {
 	if err := json.Unmarshal(got, &cz); err != nil || len(cz.Sig) == 0 {
 		t.Fatalf("decode stream: %s", got)
 	}
+
+	// coz verify accepts Boz files and Boz stdin directly.
+	for _, p := range []string{czBozPath, filepath.Join(dir, "content.boz"), filepath.Join(dir, "stream.boz")} {
+		if got, _, code := run(t, nil, "verify", p, keyBozPath); code != 0 || string(got) != "true\n" {
+			t.Fatalf("verify %s: %s %d", p, got, code)
+		}
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "stream.boz"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _, code := run(t, b, "verify", "-", keyBozPath); code != 0 || string(got) != "true\n" {
+		t.Fatalf("verify Boz stdin: %s %d", got, code)
+	}
 }

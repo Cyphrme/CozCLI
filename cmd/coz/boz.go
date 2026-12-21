@@ -308,30 +308,37 @@ func bozVerify(args []string) error {
 		return fmt.Errorf("boz verify: %w", err)
 	}
 	defer closeInput()
+	return verifyBoz("boz verify", r, key, out)
+}
+
+// verifyBoz verifies the Boz message read from r with key, printing true or
+// false, and writes verified content to out when out is set. name prefixes
+// errors, so coz verify and coz boz verify share this code.
+func verifyBoz(name string, r *bufio.Reader, key *coz.Key, out string) error {
 	h, err := r.Peek(boz.HeaderSize)
 	if err != nil {
-		return fmt.Errorf("boz verify: %w", boz.ErrTruncated)
+		return fmt.Errorf("%s: %w", name, boz.ErrTruncated)
 	}
 	kind, err := boz.ReadHeader(bytes.NewReader(h))
 	if err != nil {
-		return fmt.Errorf("boz verify: %w", err)
+		return fmt.Errorf("%s: %w", name, err)
 	}
 
 	ok := false
 	switch kind {
 	case boz.KindKey:
-		return errors.New("boz verify: cannot verify a Boz key")
+		return fmt.Errorf("%s: cannot verify a Boz key", name)
 	case boz.KindCoz:
 		if out != "" {
-			return errors.New("boz verify: -out needs a content or stream message")
+			return fmt.Errorf("%s: -out needs a content or stream message", name)
 		}
 		b, err := io.ReadAll(r)
 		if err != nil {
-			return fmt.Errorf("boz verify: %w", err)
+			return fmt.Errorf("%s: %w", name, err)
 		}
 		cz, err := boz.UnmarshalCoz(b)
 		if err != nil {
-			return fmt.Errorf("boz verify: %w", err)
+			return fmt.Errorf("%s: %w", name, err)
 		}
 		if ok, err = key.VerifyCoz(cz); err != nil {
 			return err
@@ -339,11 +346,11 @@ func bozVerify(args []string) error {
 	case boz.KindContent:
 		b, err := io.ReadAll(r)
 		if err != nil {
-			return fmt.Errorf("boz verify: %w", err)
+			return fmt.Errorf("%s: %w", name, err)
 		}
 		cz, content, err := boz.UnmarshalContent(b)
 		if err != nil {
-			return fmt.Errorf("boz verify: %w", err)
+			return fmt.Errorf("%s: %w", name, err)
 		}
 		err = boz.VerifyContent(key, cz, content)
 		if ok, err = verifyResult(err); err != nil {
@@ -351,11 +358,11 @@ func bozVerify(args []string) error {
 		}
 		if ok && out != "" {
 			if err := os.WriteFile(out, content, 0o644); err != nil {
-				return fmt.Errorf("boz verify: %w", err)
+				return fmt.Errorf("%s: %w", name, err)
 			}
 		}
 	case boz.KindStream:
-		ok, err = verifyStream(r, key, out)
+		ok, err = verifyStream(name, r, key, out)
 		if err != nil {
 			return err
 		}
@@ -364,7 +371,7 @@ func bozVerify(args []string) error {
 	fmt.Println(ok)
 	if !ok {
 		// Exit nonzero so scripts can tell a failed verification from a valid one.
-		return errors.New("boz verify: signature is not valid")
+		return fmt.Errorf("%s: signature is not valid", name)
 	}
 	return nil
 }
@@ -384,17 +391,17 @@ func verifyResult(err error) (bool, error) {
 // verifyStream verifies a kind 4 stream from r. If out is set, content is
 // written to a temp file beside out and renamed to out only after verification
 // succeeds, so unverified content is never left at out.
-func verifyStream(r io.Reader, key *coz.Key, out string) (bool, error) {
+func verifyStream(name string, r io.Reader, key *coz.Key, out string) (bool, error) {
 	sr, err := boz.NewStreamReader(r)
 	if err != nil {
-		return false, fmt.Errorf("boz verify: %w", err)
+		return false, fmt.Errorf("%s: %w", name, err)
 	}
 	var dst io.Writer = io.Discard
 	var tmp *os.File
 	if out != "" {
 		tmp, err = os.CreateTemp(filepath.Dir(out), ".coz-boz-*")
 		if err != nil {
-			return false, fmt.Errorf("boz verify: %w", err)
+			return false, fmt.Errorf("%s: %w", name, err)
 		}
 		defer os.Remove(tmp.Name()) // No-op after a successful rename.
 		dst = tmp
@@ -407,7 +414,7 @@ func verifyStream(r io.Reader, key *coz.Key, out string) (bool, error) {
 		}
 	}
 	if copyErr != nil {
-		return false, fmt.Errorf("boz verify: %w", copyErr)
+		return false, fmt.Errorf("%s: %w", name, copyErr)
 	}
 	ok, err := verifyResult(err)
 	if err != nil {
@@ -415,7 +422,7 @@ func verifyStream(r io.Reader, key *coz.Key, out string) (bool, error) {
 	}
 	if ok && tmp != nil {
 		if err := os.Rename(tmp.Name(), out); err != nil {
-			return false, fmt.Errorf("boz verify: %w", err)
+			return false, fmt.Errorf("%s: %w", name, err)
 		}
 	}
 	return ok, nil

@@ -144,6 +144,8 @@ succeeds.
 A Boz key file works anywhere a key is accepted, such as `coz signpay`,
 `coz verify`, and `coz revoke`.
 
+`coz verify` also accepts a Boz file or `-` stdin directly, for kind 1, 3, or 4.
+
 ```sh
 coz tmb zami.boz
 ```
