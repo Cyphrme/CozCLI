@@ -4,10 +4,10 @@ github.com/cloudflare/circl v1.6.5 h1:O64F26HEqNhznd/hrC5KZXVKYuKM2rx4deZDTc4ihQ
 github.com/cloudflare/circl v1.6.5/go.mod h1:h5LNyxAc5nTue9DS5jT+48en2PSDYt3zdGnz5OstK6c=
 github.com/cristalhq/acmd v0.11.1 h1:DJ4fh2Pv0nPKmqT646IU/0Vh5FNdGblxvF+3/W3NAUI=
 github.com/cristalhq/acmd v0.11.1/go.mod h1:LG5oa43pE/BbxtfMoImHCQN++0Su7dzipdgBjMCBVDQ=
-github.com/cyphrme/boz v0.0.0-20261220110914-ca0f3411cddd h1:PkjcrEqg8xmk7k95UKLQ2QxOXVMbODOzswDODh6OlGw=
-github.com/cyphrme/boz v0.0.0-20261220110914-ca0f3411cddd/go.mod h1:Xd9KjjCfBmlmkCh7JiKpEihRpIQoIIvMOwwEh8Oxdy0=
-github.com/cyphrme/coz v1.0.3-rc.2.0.20261220103359-b497d6b2ad0a h1:kNt5fQVEnK9lBrDsDUruzB9IXeKZcIVwCe9Vmtq7GLc=
-github.com/cyphrme/coz v1.0.3-rc.2.0.20261220103359-b497d6b2ad0a/go.mod h1:psR781szHlWQUgZ5cVMSID8R0ImtwVIOiiQIIHpWty4=
+github.com/cyphrme/boz v0.0.0-20261221092250-9725ce4c9186 h1:AP8gb5p9mseCAW4Tf+GKcNJH+QObBmBwqkS8gJPrUwA=
+github.com/cyphrme/boz v0.0.0-20261221092250-9725ce4c9186/go.mod h1:D1HAIvIOLsswWlZdiGM0cxNpg4jlFJT7/a5DG9NW8Ls=
+github.com/cyphrme/coz v1.0.3-rc.2.0.20261221091258-d7e439144237 h1:hXFtzonr9qtfL3D0vPR9d7gZyaauQEmSS6A+l9xcaTI=
+github.com/cyphrme/coz v1.0.3-rc.2.0.20261221091258-d7e439144237/go.mod h1:psR781szHlWQUgZ5cVMSID8R0ImtwVIOiiQIIHpWty4=
 github.com/decred/dcrd/crypto/blake256 v1.1.0 h1:zPMNGQCm0g4QTY27fOCorQW7EryeQ/U0x++OzVrdms8=
 github.com/decred/dcrd/crypto/blake256 v1.1.0/go.mod h1:2OfgNZ5wDpcsFmHmCK5gZTPcCXqlm2ArzUIkw9czNJo=
 github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 h1:5RVFMOWjMyRy8cARdy79nAmgYw3hK/4HUq48LQ6Wwqo=

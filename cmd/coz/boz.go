@@ -37,7 +37,7 @@ works anywhere a key is accepted.
 
 // isBoz reports whether b starts with the Boz magic header "boze".
 func isBoz(b []byte) bool {
-	return bytes.HasPrefix(b, []byte("boze"))
+	return bytes.HasPrefix(b, []byte(boz.Magic))
 }
 
 // readJSON returns the JSON from s: s itself if it is JSON, stdin if s is "-",
@@ -60,7 +60,7 @@ func peekKind(name string, r *bufio.Reader) (boz.Kind, error) {
 	if err != nil {
 		return 0, fmt.Errorf("%s: %w", name, boz.ErrTruncated)
 	}
-	kind, err := boz.ReadHeader(bytes.NewReader(h))
+	kind, err := boz.ParseHeader(h)
 	if err != nil {
 		return 0, fmt.Errorf("%s: %w", name, err)
 	}
@@ -382,8 +382,7 @@ func verifyResult(err error) (bool, error) {
 	switch {
 	case err == nil:
 		return true, nil
-	// Switch to errors.Is once boz exports a sentinel signature error.
-	case errors.Is(err, boz.ErrDigest), err.Error() == "boz: signature verification failed":
+	case errors.Is(err, boz.ErrDigest), errors.Is(err, boz.ErrSig):
 		return false, nil
 	}
 	return false, err
