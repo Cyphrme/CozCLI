@@ -46,6 +46,14 @@ func run(t *testing.T, stdin []byte, args ...string) ([]byte, string, int) {
 	return out.Bytes(), errb.String(), code
 }
 
+// check fails the test with the formatted message unless ok is true.
+func check(t *testing.T, ok bool, format string, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatalf(format, args...)
+	}
+}
+
 // kind returns the Boz kind byte of b.
 func kind(b []byte) byte {
 	if len(b) < boz.HeaderSize {
@@ -68,40 +76,35 @@ func write(t *testing.T, dir, name string, b []byte) string {
 func TestBoz(t *testing.T) {
 	dir := t.TempDir()
 	keyJSON, _, code := run(t, nil, "newkey", "Ed25519")
-	if code != 0 {
-		t.Fatal("newkey")
-	}
-	keyJSON = bytes.TrimSpace(keyJSON)
+	check(t, code == 0, "newkey")
 	keyPath := write(t, dir, "k.json", keyJSON)
 
-	// encode and decode a key and a coz.
+	// encode and decode a key and a coz, from a file and from stdin.
 	keyBoz, _, _ := run(t, nil, "boz", "encode", keyPath)
-	if kind(keyBoz) != 2 {
-		t.Fatalf("key kind %d", kind(keyBoz))
-	}
-	keyBozPath := write(t, dir, "k.boz", keyBoz)
-	if got, _, _ := run(t, nil, "boz", "decode", keyBozPath); !bytes.Equal(bytes.TrimSpace(got), keyJSON) {
-		t.Fatalf("decode key: %s", got)
-	}
 	czJSON, _, _ := run(t, nil, "signpay", `{"msg":"Hi!"}`, keyPath)
-	czJSON = bytes.TrimSpace(czJSON)
 	czBoz, _, _ := run(t, czJSON, "boz", "encode", "-")
-	if kind(czBoz) != 1 {
-		t.Fatalf("coz kind %d", kind(czBoz))
-	}
+	keyBozPath := write(t, dir, "k.boz", keyBoz)
 	czBozPath := write(t, dir, "c.boz", czBoz)
-	if got, _, _ := run(t, nil, "boz", "decode", czBozPath); !bytes.Equal(bytes.TrimSpace(got), czJSON) {
-		t.Fatalf("decode coz: %s", got)
+	for _, tc := range []struct {
+		path string
+		msg  []byte
+		want []byte
+		kind byte
+	}{
+		{keyBozPath, keyBoz, keyJSON, 2},
+		{czBozPath, czBoz, czJSON, 1},
+	} {
+		got, _, _ := run(t, nil, "boz", "decode", tc.path)
+		same := bytes.Equal(bytes.TrimSpace(got), bytes.TrimSpace(tc.want))
+		check(t, kind(tc.msg) == tc.kind && same, "encode/decode %s: kind %d, %s", tc.path, kind(tc.msg), got)
 	}
-	if got, _, code := run(t, nil, "boz", "verify", czBozPath, keyBozPath); code != 0 || string(got) != "true\n" {
-		t.Fatalf("verify kind 1: %s %d", got, code)
-	}
+	got, _, code := run(t, nil, "boz", "verify", czBozPath, keyBozPath)
+	check(t, code == 0 && string(got) == "true\n", "verify kind 1: %s %d", got, code)
 
 	// A Boz key file works with existing commands.
 	a, _, _ := run(t, nil, "tmb", keyPath)
-	if b, _, code := run(t, keyBoz, "tmb", "-"); code != 0 || !bytes.Equal(a, b) {
-		t.Fatalf("tmb with Boz key: %s", b)
-	}
+	b, _, code := run(t, keyBoz, "tmb", "-")
+	check(t, code == 0 && bytes.Equal(a, b), "tmb with Boz key: %s", b)
 
 	// sign and verify content and stream messages, with -out.
 	content := []byte("hello boz content")
@@ -115,56 +118,41 @@ func TestBoz(t *testing.T) {
 		{"stream", []string{"boz", "sign", "-stream", contentPath, keyBozPath}, 4},
 	} {
 		msg, errs, code := run(t, nil, tc.args...)
-		if code != 0 || kind(msg) != tc.kind {
-			t.Fatalf("%s sign: kind %d, %s", tc.name, kind(msg), errs)
-		}
+		check(t, code == 0 && kind(msg) == tc.kind, "%s sign: kind %d, %s", tc.name, kind(msg), errs)
 		msgPath := write(t, dir, tc.name+".boz", msg)
 		outPath := filepath.Join(dir, tc.name+".out")
-		if got, _, code := run(t, nil, "boz", "verify", "-out", outPath, msgPath, keyBozPath); code != 0 || string(got) != "true\n" {
-			t.Fatalf("%s verify: %s %d", tc.name, got, code)
-		}
-		if got, _ := os.ReadFile(outPath); !bytes.Equal(got, content) {
-			t.Fatalf("%s out: %q", tc.name, got)
-		}
+		got, _, code := run(t, nil, "boz", "verify", "-out", outPath, msgPath, keyBozPath)
+		out, _ := os.ReadFile(outPath)
+		check(t, code == 0 && string(got) == "true\n" && bytes.Equal(out, content), "%s verify: %s %d, out %q", tc.name, got, code, out)
 
 		// Tampered content fails and leaves no -out file.
 		bad := bytes.Clone(msg)
 		bad[bytes.Index(bad, content)] ^= 0xff
-		badPath := write(t, dir, tc.name+".bad", bad)
 		badOut := filepath.Join(dir, tc.name+".badout")
-		if got, _, code := run(t, nil, "boz", "verify", "-out", badOut, badPath, keyPath); code != 1 || string(got) != "false\n" {
-			t.Fatalf("%s tampered: %s %d", tc.name, got, code)
-		}
-		if _, err := os.Stat(badOut); err == nil {
-			t.Fatalf("%s wrote -out on failure", tc.name)
-		}
+		got, _, code = run(t, nil, "boz", "verify", "-out", badOut, write(t, dir, tc.name+".bad", bad), keyPath)
+		_, err := os.Stat(badOut)
+		check(t, code == 1 && string(got) == "false\n" && err != nil, "%s tampered: %s %d", tc.name, got, code)
 	}
 
-	// A Boz key is not verifiable, and decode of a stream prints its coz.
-	if _, errs, code := run(t, nil, "boz", "verify", keyBozPath, keyPath); code != 1 || errs == "" {
-		t.Fatalf("verify key: %d", code)
-	}
+	// A Boz key is not verifiable, and decode of a stdin stream prints its coz.
+	_, errs, code := run(t, nil, "boz", "verify", keyBozPath, keyPath)
+	check(t, code == 1 && errs != "", "verify key: %d", code)
 	stream, _, _ := run(t, content, "boz", "sign", "-", keyPath)
-	if kind(stream) != 4 {
-		t.Fatalf("stdin sign kind %d", kind(stream))
-	}
-	got, _, _ := run(t, stream, "boz", "decode", "-")
+	got, _, _ = run(t, stream, "boz", "decode", "-")
 	var cz coz.Coz
-	if err := json.Unmarshal(got, &cz); err != nil || len(cz.Sig) == 0 {
-		t.Fatalf("decode stream: %s", got)
-	}
+	check(t, kind(stream) == 4 && json.Unmarshal(got, &cz) == nil && len(cz.Sig) > 0, "stdin stream: kind %d, decode %s", kind(stream), got)
 
 	// coz verify accepts Boz files and Boz stdin directly.
-	for _, p := range []string{czBozPath, filepath.Join(dir, "content.boz"), filepath.Join(dir, "stream.boz")} {
-		if got, _, code := run(t, nil, "verify", p, keyBozPath); code != 0 || string(got) != "true\n" {
-			t.Fatalf("verify %s: %s %d", p, got, code)
-		}
-	}
-	b, err := os.ReadFile(filepath.Join(dir, "stream.boz"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got, _, code := run(t, b, "verify", "-", keyBozPath); code != 0 || string(got) != "true\n" {
-		t.Fatalf("verify Boz stdin: %s %d", got, code)
+	for _, in := range []struct {
+		stdin []byte
+		arg   string
+	}{
+		{nil, czBozPath},
+		{nil, filepath.Join(dir, "content.boz")},
+		{nil, filepath.Join(dir, "stream.boz")},
+		{stream, "-"},
+	} {
+		got, _, code := run(t, in.stdin, "verify", in.arg, keyBozPath)
+		check(t, code == 0 && string(got) == "true\n", "verify %s: %s %d", in.arg, got, code)
 	}
 }

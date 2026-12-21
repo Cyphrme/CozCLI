@@ -47,15 +47,24 @@ func readJSON(s string) ([]byte, error) {
 	if strings.HasPrefix(strings.TrimSpace(s), "{") {
 		return []byte(s), nil
 	}
-	return readFile(s)
-}
-
-// readFile returns stdin if s is "-", otherwise the file at path s.
-func readFile(s string) ([]byte, error) {
 	if s == "-" {
 		return io.ReadAll(os.Stdin)
 	}
 	return os.ReadFile(s)
+}
+
+// peekKind returns the Boz kind in the header at the start of r without
+// consuming it, prefixing errors with name.
+func peekKind(name string, r *bufio.Reader) (boz.Kind, error) {
+	h, err := r.Peek(boz.HeaderSize)
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", name, boz.ErrTruncated)
+	}
+	kind, err := boz.ReadHeader(bytes.NewReader(h))
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", name, err)
+	}
+	return kind, nil
 }
 
 // openInput returns a reader of s: stdin if s is "-", otherwise the file at
@@ -153,13 +162,9 @@ func bozDecode(args []string) error {
 		return fmt.Errorf("boz decode: %w", err)
 	}
 	defer closeInput()
-	h, err := r.Peek(boz.HeaderSize)
+	kind, err := peekKind("boz decode", r)
 	if err != nil {
-		return fmt.Errorf("boz decode: %w", boz.ErrTruncated)
-	}
-	kind, err := boz.ReadHeader(bytes.NewReader(h))
-	if err != nil {
-		return fmt.Errorf("boz decode: %w", err)
+		return err
 	}
 	var cz *coz.Coz
 	if kind == boz.KindStream {
@@ -208,11 +213,14 @@ func bozSign(args []string) error {
 	stream := false
 	var rest []string
 	for _, a := range args {
-		if a == "-stream" || a == "--stream" {
+		switch {
+		case a == "-stream" || a == "--stream":
 			stream = true
-			continue
+		case a != "-" && strings.HasPrefix(a, "-"):
+			return fmt.Errorf("boz sign: unknown flag %q", a)
+		default:
+			rest = append(rest, a)
 		}
-		rest = append(rest, a)
 	}
 	if len(rest) < 2 || len(rest) > 3 {
 		return fmt.Errorf("boz sign: expected 2 or 3 argument(s), given %d", len(rest))
@@ -230,13 +238,9 @@ func bozSign(args []string) error {
 			return fmt.Errorf("boz sign: pay: %w", err)
 		}
 	}
-	keyJSON, err := readKey(rest[1])
+	key, err := loadKey("boz sign", rest[1])
 	if err != nil {
-		return fmt.Errorf("boz sign: key: %w", err)
-	}
-	key := new(coz.Key)
-	if err := json.Unmarshal([]byte(keyJSON), key); err != nil {
-		return fmt.Errorf("boz sign: key: %w", err)
+		return err
 	}
 
 	if stream || rest[0] == "-" {
@@ -285,6 +289,10 @@ func bozVerify(args []string) error {
 			out = args[i]
 		case strings.HasPrefix(a, "-out="):
 			out = strings.TrimPrefix(a, "-out=")
+		case strings.HasPrefix(a, "--out="):
+			out = strings.TrimPrefix(a, "--out=")
+		case a != "-" && strings.HasPrefix(a, "-"):
+			return fmt.Errorf("boz verify: unknown flag %q", a)
 		default:
 			rest = append(rest, a)
 		}
@@ -295,13 +303,9 @@ func bozVerify(args []string) error {
 	if err := checkStdin("boz verify", rest); err != nil {
 		return err
 	}
-	keyJSON, err := readKey(rest[1])
+	key, err := loadKey("boz verify", rest[1])
 	if err != nil {
-		return fmt.Errorf("boz verify: key: %w", err)
-	}
-	key := new(coz.Key)
-	if err := json.Unmarshal([]byte(keyJSON), key); err != nil {
-		return fmt.Errorf("boz verify: key: %w", err)
+		return err
 	}
 	r, closeInput, err := openInput(rest[0])
 	if err != nil {
@@ -315,13 +319,9 @@ func bozVerify(args []string) error {
 // false, and writes verified content to out when out is set. name prefixes
 // errors, so coz verify and coz boz verify share this code.
 func verifyBoz(name string, r *bufio.Reader, key *coz.Key, out string) error {
-	h, err := r.Peek(boz.HeaderSize)
+	kind, err := peekKind(name, r)
 	if err != nil {
-		return fmt.Errorf("%s: %w", name, boz.ErrTruncated)
-	}
-	kind, err := boz.ReadHeader(bytes.NewReader(h))
-	if err != nil {
-		return fmt.Errorf("%s: %w", name, err)
+		return err
 	}
 
 	ok := false
@@ -382,6 +382,7 @@ func verifyResult(err error) (bool, error) {
 	switch {
 	case err == nil:
 		return true, nil
+	// Switch to errors.Is once boz exports a sentinel signature error.
 	case errors.Is(err, boz.ErrDigest), err.Error() == "boz: signature verification failed":
 		return false, nil
 	}

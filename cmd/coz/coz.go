@@ -190,6 +190,9 @@ func main() {
 				if err := checkArgs("verify", args, 2); err != nil {
 					return err
 				}
+				if err := checkStdin("verify", args); err != nil {
+					return err
+				}
 				cz := new(coz.Coz)
 				cozJSON, bozInput, closeInput, err := readVerifyInput(args[0])
 				defer closeInput()
