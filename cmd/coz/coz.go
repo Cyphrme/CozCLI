@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/cristalhq/acmd"
+	"github.com/cyphrme/boz"
 	"github.com/cyphrme/coz"
 )
 
@@ -44,6 +45,14 @@ func readKey(s string) (string, error) {
 		b, err = io.ReadAll(os.Stdin)
 	} else {
 		b, err = os.ReadFile(s)
+	}
+	if isBoz(b) {
+		// A Boz key file is decoded to Coz JSON so every command accepts it.
+		key, err := boz.UnmarshalKey(b)
+		if err != nil {
+			return "", err
+		}
+		return key.String(), nil
 	}
 	return string(b), err
 }
@@ -304,6 +313,13 @@ func main() {
 				}
 				fmt.Println(cz)
 				return nil
+			},
+		},
+		{
+			Name:        "boz",
+			Description: "Boz binary encoding commands. (coz boz help)",
+			ExecFunc: func(ctx context.Context, args []string) error {
+				return bozCmd(args)
 			},
 		},
 	} // End of cmds

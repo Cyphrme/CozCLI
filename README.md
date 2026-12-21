@@ -113,6 +113,42 @@ Expected output is a revoke coz with `key`, e.g.
 `{"pay":{...},"key":{"alg":"MLDSA65-Ed25519","tmb":"...","pub":"..."},"sig":"..."}`.
 
 
+### boz
+[Boz](https://github.com/Cyphrme/Boz) is the binary encoding of Coz.  `coz boz`
+has four commands, and `coz boz help` lists them.
+
+```sh
+coz newkey Ed25519 > zami.coz
+coz boz encode zami.coz > zami.boz     # key to Boz kind 2
+coz boz decode zami.boz                # Boz back to Coz JSON
+```
+
+`encode` takes a coz or a key as Coz JSON, a file path, or `-` for stdin, and
+writes Boz kind 1 or kind 2.  `decode` prints a Boz message as Coz JSON.  For
+content and stream messages it prints the coz without verifying it.
+
+```sh
+coz boz sign photo.jpg zami.coz > photo.boz          # kind 3, known length
+coz boz sign -stream photo.jpg zami.coz > photo.boz  # kind 4, stream
+cat photo.jpg | coz boz sign - zami.coz > photo.boz  # stdin is streamed
+coz boz verify photo.boz zami.coz
+coz boz verify -out photo.jpg photo.boz zami.coz
+```
+
+`sign` takes an optional pay JSON, for example
+`'{"typ":"cyphr.me/file/sign"}'`.  It signs pay as given, so a non-zero `now`
+is kept.  `verify` prints `true` or `false` and exits 1 if verification fails,
+like `coz verify`.  With `-out`, content is written only if verification
+succeeds.
+
+A Boz key file works anywhere a key is accepted, such as `coz signpay`,
+`coz verify`, and `coz revoke`.
+
+```sh
+coz tmb zami.boz
+```
+
+
 # Key Argument
 The key argument may be the key JSON, a file path, or `-` to read the key from
 stdin.

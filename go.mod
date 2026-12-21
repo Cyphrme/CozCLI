@@ -4,7 +4,8 @@ go 1.27.3
 
 require (
 	github.com/cristalhq/acmd v0.11.1
-	github.com/cyphrme/coz v1.0.3-rc.2.0.20261216191058-61373ee143ed
+	github.com/cyphrme/boz v0.0.0-20261220110914-ca0f3411cddd
+	github.com/cyphrme/coz v1.0.3-rc.2.0.20261220103359-b497d6b2ad0a
 )
 
 require (
@@ -12,6 +13,7 @@ require (
 	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 // indirect
 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
+	github.com/zeebo/blake3 v0.3.0 // indirect
 	golang.org/x/crypto v0.54.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 )
