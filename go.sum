@@ -6,8 +6,8 @@ github.com/cristalhq/acmd v0.11.1 h1:DJ4fh2Pv0nPKmqT646IU/0Vh5FNdGblxvF+3/W3NAUI
 github.com/cristalhq/acmd v0.11.1/go.mod h1:LG5oa43pE/BbxtfMoImHCQN++0Su7dzipdgBjMCBVDQ=
 github.com/cyphrme/boz v0.0.0-20261221092250-9725ce4c9186 h1:AP8gb5p9mseCAW4Tf+GKcNJH+QObBmBwqkS8gJPrUwA=
 github.com/cyphrme/boz v0.0.0-20261221092250-9725ce4c9186/go.mod h1:D1HAIvIOLsswWlZdiGM0cxNpg4jlFJT7/a5DG9NW8Ls=
-github.com/cyphrme/coz v1.0.3-rc.2.0.20261221091258-d7e439144237 h1:hXFtzonr9qtfL3D0vPR9d7gZyaauQEmSS6A+l9xcaTI=
-github.com/cyphrme/coz v1.0.3-rc.2.0.20261221091258-d7e439144237/go.mod h1:psR781szHlWQUgZ5cVMSID8R0ImtwVIOiiQIIHpWty4=
+github.com/cyphrme/coz v1.0.3-rc.2.0.20261222024103-3c6c9c6b1d4e h1:yPXj1XvrJBT6pcHdFzY0lV0OQ1O/ot470cDjs8om82A=
+github.com/cyphrme/coz v1.0.3-rc.2.0.20261222024103-3c6c9c6b1d4e/go.mod h1:zNFtzLkMO94Rdmr4bTmQpG2okcy/yFjN/Ptsevr4ftU=
 github.com/decred/dcrd/crypto/blake256 v1.1.0 h1:zPMNGQCm0g4QTY27fOCorQW7EryeQ/U0x++OzVrdms8=
 github.com/decred/dcrd/crypto/blake256 v1.1.0/go.mod h1:2OfgNZ5wDpcsFmHmCK5gZTPcCXqlm2ArzUIkw9czNJo=
 github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1 h1:5RVFMOWjMyRy8cARdy79nAmgYw3hK/4HUq48LQ6Wwqo=

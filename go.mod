@@ -5,7 +5,7 @@ go 1.27.3
 require (
 	github.com/cristalhq/acmd v0.11.1
 	github.com/cyphrme/boz v0.0.0-20261221092250-9725ce4c9186
-	github.com/cyphrme/coz v1.0.3-rc.2.0.20261221091258-d7e439144237
+	github.com/cyphrme/coz v1.0.3-rc.2.0.20261222024103-3c6c9c6b1d4e
 )
 
 require (
